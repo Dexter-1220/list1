@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24/7 Global Geopolitics Dashboard</title>
+    <!-- Tailwind CSS for modern, scannable UI -->
+    <script src="https://tailwindcss.com"></script>
+    
+    <script src="https://google.com" async defer></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-height-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <span class="text-2xl">🌐</span>
+            <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">
+                GEO-MONITOR 24/7
+            </h1>
+        </div>
+        
+        <!-- Auth Container -->
+        <div class="flex items-center space-x-4">
+            <!-- Google Sign-In Button Component Container -->
+            <div id="g_id_onload"
+                 data-client_id="YOUR_GOOGLE_CLIENT_://googleusercontent.com"
+                 data-callback="handleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+            <div id="google_btn" class="g_id_signin" data-type="standard" data-theme="filled_dark" data-size="large"></div>
+            
+            <!-- User Profile (Hidden by default) -->
+            <div id="user_profile" class="hidden flex items-center space-x-3 bg-slate-800 p-1.5 pr-4 rounded-full border border-slate-700">
+                <img id="user_avatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border border-slate-600">
+                <div class="text-xs">
+                    <p id="user_name" class="font-semibold text-slate-200"></p>
+                    <button onclick="logout()" class="text-red-400 hover:underline block text-[10px] uppercase font-bold tracking-wider mt-0.5">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Left Sidebar: User Data & System Metrics -->
+        <aside class="space-y-6 lg:col-span-1">
+            <div class="bg-slate-800/50 border border-slate-800 rounded-xl p-5">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">User Session Logs</h2>
+                <div id="auth_status_placeholder" class="text-sm text-slate-500 italic">
+                    Please log in to capture secure education user profile claims.
+                </div>
+                <!-- Dynamic User Details Data Table -->
+                <div id="user_data_display" class="hidden space-y-3 text-xs">
+                    <div class="border-b border-slate-700/50 pb-2">
+                        <span class="text-slate-500 block">Unique User ID (Sub):</span>
+                        <code id="claim_sub" class="text-emerald-400 break-all font-mono"></code>
+                    </div>
+                    <div class="border-b border-slate-700/50 pb-2">
+                        <span class="text-slate-500 block">Verified Email Address:</span>
+                        <span id="claim_email" class="text-slate-300 font-mono"></span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block">Token Validation Status:</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">Active Client JWT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Control Matrix -->
+            <div class="bg-slate-800/50 border border-slate-800 rounded-xl p-5 space-y-4">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Feed Metrics</h2>
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
+                        <span class="text-2xl font-bold text-blue-400" id="count_feeds">0</span>
+                        <span class="block text-[10px] text-slate-500 uppercase mt-1">Active Streams</span>
+                    </div>
+                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">
+                        <span class="text-2xl font-bold text-emerald-400" id="update_interval">Live</span>
+                        <span class="block text-[10px] text-slate-500 uppercase mt-1">Refresh Rate</span>
+                    </div>
+                </div>
+                <button onclick="fetchGeopoliticsNews()" class="w-full bg-slate-700 hover:bg-slate-600 transition text-xs font-semibold py-2 rounded-lg border border-slate-600">
+                    Force Refresh Feed
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Core Container: Real-Time Geopolitical Feed -->
+        <section class="lg:col-span-3 space-y-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    </span>
+                    <h2 class="text-lg font-bold tracking-tight text-slate-200">Global Intel Feed (Google News RSS Feed)</h2>
+                </div>
+                <span class="text-xs text-slate-500" id="last_sync_time">Syncing...</span>
+            </div>
+
+            <!-- News Grid Loading / Injection target Container -->
+            <div id="news_container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Loading State Skeleton Card -->
+                <div class="animate-pulse bg-slate-800/30 border border-slate-800 h-48 rounded-xl p-5 space-y-4">
+                    <div class="h-4 bg-slate-700 rounded w-1/3"></div>
+                    <div class="h-6 bg-slate-700 rounded w-full"></div>
+                    <div class="h-4 bg-slate-700 rounded w-5/6"></div>
+                </div>
+                <div class="animate-pulse bg-slate-800/30 border border-slate-800 h-48 rounded-xl p-5 space-y-4">
+                    <div class="h-4 bg-slate-700 rounded w-1/3"></div>
+                    <div class="h-6 bg-slate-700 rounded w-full"></div>
+                    <div class="h-4 bg-slate-700 rounded w-5/6"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Core Program Logic Scripts -->
+    <script>
+        // --- CONFIGURATION SETUP ---
+        // Parse Google News World Geopolitics search queries via open proxy to avoid CORS blocks
+        const GOOGLE_NEWS_RSS = "https://google.com";
+        const RSS_TO_JSON_API = `https://rss2json.com{encodeURIComponent(GOOGLE_NEWS_RSS)}`;
+
+        // --- REAL-TIME NEWS ENGINE ---
+        async function fetchGeopoliticsNews() {
+            const container = document.getElementById('news_container');
+            const syncTime = document.getElementById('last_sync_time');
+            const countBadge = document.getElementById('count_feeds');
+
+            try {
+                const response = await fetch(RSS_TO_JSON_API);
+                if (!response.ok) throw new Error("Network latency or API limit hit.");
+                
+                const data = await response.json();
+                
+                if(data.status !== 'ok') throw new Error("Invalid RSS response structural integrity.");
+                
+                container.innerHTML = ''; // Flush placeholder skeleton states
+                countBadge.textContent = data.items.length;
+                syncTime.textContent = `Last Sync: ${new Date().toLocaleTimeString()}`;
+
+                data.items.forEach(item => {
+                    // Extract domain origin source name safely
+                    const sourceName = item.author || new URL(item.link).hostname.replace('www.', '');
+                    
+                    const card = document.createElement('article');
+                    card.className = "bg-slate-800/40 hover:bg-slate-800/70 border border-slate-800/80 hover:border-slate-700 transition-all duration-200 rounded-xl p-5 flex flex-col justify-between space-y-4";
+                    
+                    card.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-[11px]">
+                                <span class="px-2 py-0.5 rounded font-mono uppercase bg-blue-500/10 text-blue-400 border border-blue-500/10 font-bold">
+                                    ${sourceName}
+                                </span>
+                                <time class="text-slate-500">${formatTimestamp(item.pubDate)}</time>
+                            </div>
+                            <h3 class="font-semibold text-slate-200 leading-snug line-clamp-3 hover:text-blue-400">
+                                <a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.title}</a>
+                            </h3>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+                            <span class="text-[11px] text-slate-400 truncate max-w-[200px] font-light italic">
+                                ${item.description ? cleanSnippet(item.description) : "Open complete intelligence report via primary link."}
+                            </span>
